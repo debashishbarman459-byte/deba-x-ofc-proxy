@@ -6,46 +6,57 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DEBA X OFC ADMIN</title>
 <style>
-body{background:#090909;color:white;font-family:Arial;padding:25px}
-.box{max-width:400px;margin:70px auto;background:#191919;padding:25px;border:1px solid #e22;border-radius:15px}
-h2{color:#f33;text-align:center}
-input,button{width:100%;padding:13px;margin:9px 0;box-sizing:border-box;border-radius:7px}
-input{background:#292929;color:white;border:1px solid #555}
-button{background:#e22;color:white;border:0;font-weight:bold}
-#result{color:#ff7777;text-align:center}
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial}
+header{background:#170909;padding:22px;border-bottom:2px solid #e22}
+h1{color:#f33;margin:0}
+main{padding:18px}
+.card{background:#191919;border:1px solid #393939;padding:20px;border-radius:12px;margin:14px 0}
+h3{color:#ff4545}
+input{width:100%;padding:13px;margin:7px 0;background:#292929;color:white;border:1px solid #555;border-radius:7px}
+button{background:#e22;color:white;border:0;padding:12px;border-radius:7px;font-weight:bold;cursor:pointer}
+.stat{font-size:26px;color:#f44;font-weight:bold}
 </style>
 </head>
 <body>
-<div class="box">
-<h2>DEBA X OFC</h2>
-<p>ADMIN LOGIN</p>
-<form id="login">
-<input id="username" placeholder="Admin Username" required>
-<input id="password" type="password" placeholder="Password" required>
-<button type="submit">LOGIN</button>
-</form>
-<p id="result"></p>
+<header>
+<h1>DEBA X OFC</h1>
+<p>PROXY ADMIN DASHBOARD</p>
+</header>
+<main>
+<div class="card">
+<h3>Dashboard Overview</h3>
+<p>Total Users</p><div class="stat">0</div>
+<p>Total Proxies</p><div class="stat">0</div>
+<p>Total Orders</p><div class="stat">0</div>
 </div>
+<div class="card">
+<h3>Add Proxy</h3>
+<input id="proxy" placeholder="Proxy Address">
+<input id="port" placeholder="Port">
+<button onclick="addProxy()">ADD PROXY</button>
+<p id="message"></p>
+</div>
+<div class="card">
+<h3>Proxy List</h3>
+<p id="list">No proxies added yet.</p>
+</div>
+</main>
 <script>
-document.getElementById("login").onsubmit=async(e)=>{
-e.preventDefault();
-const result=document.getElementById("result");
-result.textContent="Checking...";
-try{
-const r=await fetch("/api/admin/login",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
-username:document.getElementById("username").value,
-password:document.getElementById("password").value
-})
-});
-const data=await r.json();
-result.textContent=data.success?"Login successful!":"Invalid username or password";
-}catch{
-result.textContent="Connection error";
+let proxies=[];
+function addProxy(){
+const address=document.getElementById("proxy").value.trim();
+const port=document.getElementById("port").value.trim();
+if(!address||!port){
+document.getElementById("message").textContent="Fill all fields";
+return;
 }
-};
+proxies.push(address+":"+port);
+document.getElementById("list").textContent=proxies.join(" | ");
+document.getElementById("message").textContent="Added to temporary list";
+document.getElementById("proxy").value="";
+document.getElementById("port").value="";
+}
 </script>
 </body>
 </html>
