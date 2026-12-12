@@ -1,28 +1,45 @@
 
 const express = require("express");
-const app = express();
+const { Pool } = require("pg");
 
+const app = express();
 app.use(express.json());
 app.use(express.static("public"));
 
-const ADMIN_USERNAME = "DEBAADMIN";
-const ADMIN_PASSWORD = "DEBAADMIN1";
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_URL
+    ? { rejectUnauthorized: false }
+    : false
+});
 
-app.post("/api/admin/login", (req, res) => {
-  const { username, password } = req.body || {};
+async function setup() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS proxies (
+      id SERIAL PRIMARY KEY,
+      address TEXT NOT NULL,
+      port INTEGER NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+}
 
-  if (
-    username === ADMIN_USERNAME &&
-    password === ADMIN_PASSWORD
-  ) {
-    return res.json({ success: true });
+app.get("/api/proxies", async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT id, address, port FROM proxies ORDER BY id DESC"
+    );
+    res.json(result.rows);
+  } catch {
+    res.status(500).json({ error: "Database error" });
   }
-
-  res.status(401).json({ error: "Invalid login" });
 });
 
-app.get("/api/status", (req, res) => {
-  res.json({ status: "Online" });
+app.listen(process.env.PORT || 3000, async () => {
+  try {
+    await setup();
+    console.log("DEBA X OFC database connected");
+  } catch (err) {
+    console.error("Database setup failed:", err.message);
+  }
 });
-
-app.listen(process.env.PORT || 3000);
