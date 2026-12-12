@@ -26,3 +26,8 @@ app.get("/api/status", (req, res) => {
 });
 
 app.listen(process.env.PORT || 3000);
+"pg": "^8.13.1"
+"dependencies": {
+  "express": "^4.21.2",
+  "pg": "^8.13.1"
+}
