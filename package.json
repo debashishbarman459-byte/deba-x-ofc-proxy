@@ -1,13 +1,5 @@
-
-{
-  "name": "deba-x-ofc-proxy",
-  "version": "1.0.0",
-  "description": "DEBA X OFC Proxy Selling Panel",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "express": "^4.21.2"
-  }
+"pg": "^8.13.1"
+"dependencies": {
+  "express": "^4.21.2",
+  "pg": "^8.13.1"
 }
